@@ -66,6 +66,8 @@ def build(version):
         "--collect-all", "playwright",
         "--collect-all", "pip",             # Model setup installs the PyTorch and label-reader add-ons with it
     ]
+    for picture in sorted([*(ROOT / "assets").glob("logo_*.png"), *(ROOT / "assets").glob("icon*")]):
+        args += ["--add-data", f"{picture}{os.pathsep}assets"]
     for module in HIDDEN_IMPORTS:
         args += ["--hidden-import", module]
     for module in sorted(set(sys.stdlib_module_names) - NOT_NEEDED_STDLIB):

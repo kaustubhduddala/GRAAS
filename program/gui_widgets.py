@@ -3,10 +3,12 @@ import subprocess
 import sys
 import tkinter as tk
 import weakref
+import webbrowser
 from pathlib import Path
 from tkinter import filedialog, ttk
 
 import pandas as pd
+from PIL import Image, ImageTk
 
 import config
 from .csv_editing import load_table
@@ -16,6 +18,8 @@ from .utils import save_csv
 CSV_TYPES = [("CSV files", "*.csv"), ("All files", "*.*")]
 CHECK_MARK = [(4, 8), (5, 9), (6, 10), (7, 11), (8, 10), (9, 9), (10, 8), (11, 7), (12, 6)]
 SELF_SCROLLING = ("Treeview", "Listbox", "Text", "Canvas")
+LOGO_DIR = config.CODE_DIR / "assets"
+LOGO_HEIGHT = 36
 
 
 def _set_entry(entry, value):
@@ -181,6 +185,30 @@ def help_label(parent, text, help_text, style="TLabel"):
         frame.help = HelpTip(frame, help_text)
         frame.help.pack(side="left", padx=(3, 0), anchor="n")
     return frame
+
+
+def logo_label(parent):
+    """The app's logo, in the version drawn for the theme in use. Clicking it opens the website."""
+    images = {}
+    for palette in PALETTES.values():
+        with Image.open(LOGO_DIR / palette["logo"]) as picture:
+            width = round(picture.width * LOGO_HEIGHT / picture.height)
+            images[palette["logo"]] = ImageTk.PhotoImage(picture.resize((width, LOGO_HEIGHT), Image.LANCZOS),
+                                                         master=parent)
+    logo = tip(ttk.Label(parent, cursor="hand2"), f"Open {config.WEBSITE_URL.split('//')[-1]}")
+    logo.bind("<Button-1>", lambda _: webbrowser.open(config.WEBSITE_URL), add="+")
+    return themed(logo, lambda label, p: label.configure(image=images[p["logo"]]))
+
+
+def set_app_icon(root, theme):
+    """Show the logo as the app's icon, in the version drawn for `theme` ("light" or "dark"): in the Dock on
+    macOS, in the taskbar and title bars elsewhere."""
+    mac = sys.platform == "darwin"
+    with Image.open(LOGO_DIR / (PALETTES[theme]["icon"] + (".icns" if mac else ".png"))) as picture:
+        picture = picture.convert("RGBA")
+        icons = [ImageTk.PhotoImage(picture.resize((size, size), Image.LANCZOS), master=root)
+                 for size in ((512,) if mac else (256, 48, 32, 16))]
+    root.iconphoto(True, *icons)                         # True: dialogs get it too
 
 
 def titled_frame(parent, title, help_text=None, **options):
@@ -663,13 +691,13 @@ PALETTES = {
         "bg": "#f3f5f2", "surface": "#ffffff", "raised": "#e6ebe5", "hover": "#dce4dc", "border": "#cad4cb",
         "text": "#1b2420", "muted": "#5c6962", "accent": "#2d6a4f", "accent_hover": "#3b8061",
         "on_accent": "#ffffff", "disabled": "#b3beb6", "select": "#cfe5d8",
-        "busy": "#1f5f8b", "ok": "#2d6a4f", "error": "#b42318",
+        "busy": "#1f5f8b", "ok": "#2d6a4f", "error": "#b42318", "logo": "logo_light.png", "icon": "icon",
     },
     "dark": {
         "bg": "#141a17", "surface": "#1c2420", "raised": "#222b26", "hover": "#2b3630", "border": "#34423a",
         "text": "#e2eae5", "muted": "#94a59b", "accent": "#5fb98c", "accent_hover": "#78c9a0",
         "on_accent": "#0e1712", "disabled": "#3a4740", "select": "#2e4d3d",
-        "busy": "#86b8e3", "ok": "#6fcf9b", "error": "#f2786d",
+        "busy": "#86b8e3", "ok": "#6fcf9b", "error": "#f2786d", "logo": "logo_dark.png", "icon": "icon_dark",
     },
 }
 THEME_CHOICES = ("System", "Light", "Dark")
