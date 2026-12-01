@@ -1,5 +1,6 @@
 import queue
 import re
+import sys
 import threading
 import time
 import tkinter as tk
@@ -22,8 +23,9 @@ from .download_folders import (FULL_MASTER_NAME, INSPECT_NAME, list_workspaces, 
                                workspace_by_name, workspace_of)
 from .gbif_download import download_dataset
 from .gui_widgets import (CSV_TYPES, THEME_CHOICES, ColumnChecklist, CsvSource, HelpTip, PathCombo, ScrollFrame,
-                          _check_image, _set_entry, _set_text, apply_theme, help_label, placeholder, resolve_theme,
-                          search_entry, set_title_bar, style_text, tip, titled_frame)
+                          _check_image, _set_entry, _set_text, apply_theme, help_label, logo_label, placeholder,
+                          resolve_theme, search_entry, set_app_icon, set_title_bar, style_text, tip,
+                          titled_frame)
 from .image_download import download_media, media_status
 from .keep_awake import KeepAwake
 from .measure import ocr, trained
@@ -692,6 +694,7 @@ class PipelineApp:
     def _apply_theme(self):
         self.theme_name = resolve_theme(self.theme_var.get())
         self.palette = apply_theme(self.root, self.theme_name, self.fonts)
+        set_app_icon(self.root, self.theme_name)
 
     def _change_theme(self, _event=None):
         self._apply_theme()
@@ -797,6 +800,7 @@ class PipelineApp:
         self._build_menu()
         header = ttk.Frame(self.root, padding=(18, 12, 18, 6))
         header.pack(fill="x")
+        logo_label(header).pack(side="right")     # packed first, so a narrow window never squeezes it out
         ttk.Label(header, text="Active download", style="Heading.TLabel").pack(side="left", padx=(0, 8))
         self.workspace_box = ttk.Combobox(header, textvariable=self.workspace_var, state="readonly", width=46,
                                           postcommand=self._refresh_workspaces)
@@ -1957,6 +1961,10 @@ class PipelineApp:
 
 
 def launch():
+    if sys.platform == "win32" and not config.FROZEN:
+        # run from source, Windows would list the app under Python, with Python's icon, unless it names itself
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("UTexas.BFL.Graas")
     root = tk.Tk()
     app = PipelineApp(root)
     if app.check_updates_var.get() and updater.install_location():      # a source checkout is updated with git

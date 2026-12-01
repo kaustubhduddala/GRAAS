@@ -70,7 +70,7 @@ program/
         taxa.py  trained.py  training.py
         reference/  (example figures from the lab protocol)
 tests/           (drawn sheets with known measurements; python -m unittest discover tests)
-assets/          (entitlements.plist for macOS signing)
+assets/          (the app's logo; entitlements.plist for macOS signing)
 requirements-models.txt   (optional PyTorch and label-reader add-ons)
 .github/workflows/release.yml
 other/           (not part of the app, see below)
@@ -145,6 +145,8 @@ falls back to the command-line menu. To open the menu directly:
 ```
 python main.py --cli
 ```
+
+Clicking the logo at the top right opens https://graas.duddala.com.
 
 The menu bar has File (Settings, open the data folder or log, quit),
 View (show log, theme) and Help (About, which also shows where your data
@@ -986,6 +988,8 @@ them in this list, so there are no circular imports.
 | `main.py` | Entry point |
 | `build.py` | Builds, signs and packages the app |
 | `tests/` | Unit tests; `tests/synthetic.py` draws the test sheets |
+| `assets/logo_light.png`, `assets/logo_dark.png` | The logo at the top right of the window, for each theme |
+| `assets/icon*.ico`, `.icns`, `.png` | The app icon, light and dark (taskbar, Dock and the app file) |
 | `assets/entitlements.plist` | macOS signing entitlements |
 | `.github/workflows/release.yml` | Builds and publishes releases on GitHub |
 
@@ -1068,9 +1072,11 @@ The archive is written to `dist/` (a `.zip`, or a `.tar.gz` on Linux). `python b
 options; on a Mac with your Developer ID certificate in the keychain,
 set `MACOS_SIGN_IDENTITY` (and the three `APPLE_` variables for
 notarization) to sign a local build the same way. Each platform can only build its own
-app, which is why the workflow uses a runner for each. To give the app an
-icon, add `assets/icon.ico` (Windows) and `assets/icon.icns` (macOS); the
-Linux app has no icon file.
+app, which is why the workflow uses a runner for each. The app's icon is the
+logo on a tile. While the app runs, the icon in the Dock or taskbar follows
+the app's theme: `assets/icon.icns` and `icon_dark.icns` on macOS,
+`icon.png` and `icon_dark.png` on Windows and Linux. The icon of the app
+file itself (`icon.ico`, `icon.icns`) is always the light one.
 
 ### Where the packaged app keeps its files
 

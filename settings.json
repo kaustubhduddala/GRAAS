@@ -1,5 +1,5 @@
 {
-  "theme": "System",
+  "theme": "Dark",
   "server": "http://localhost:1234/v1",
   "token_limit": 0,
   "thinking": "Off",
@@ -40,7 +40,7 @@
   "data_dir": "/Users/kaustubhduddala/Documents/GBIF Herbaria Pipeline/data",
   "training": {
     "device": "auto",
-    "epochs": 150,
+    "epochs": 300,
     "imgsz": 1280,
     "batch": 2
   },
@@ -50,5 +50,5 @@
     "browser_delay": 2.0,
     "parallel_sites": 4
   },
-  "settings_tab": "addons"
+  "settings_tab": "general"
 }

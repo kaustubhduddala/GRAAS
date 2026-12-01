@@ -78,6 +78,9 @@ def self_test():
         if not browser_sign_in.driver_ready():
             raise RuntimeError("Playwright's browser driver cannot run")
         from program import app_window  # noqa: F401
+        for palette in gui_widgets.PALETTES.values():
+            for name in (palette["logo"], f"{palette['icon']}.png", f"{palette['icon']}.icns"):
+                PIL.Image.open(gui_widgets.LOGO_DIR / name).load()
     except Exception as exc:
         print(f"Self-test failed: {exc!r}", file=sys.stderr)
         sys.exit(1)
